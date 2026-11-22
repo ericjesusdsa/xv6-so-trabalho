@@ -1,3 +1,4 @@
+
 // Physical memory allocator, for user processes,
 // kernel stacks, page-table pages,
 // and pipe buffers. Allocates whole 4096-byte pages.
@@ -79,4 +80,20 @@ kalloc(void)
   if (r)
     memset((char *)r, 5, PGSIZE); // fill with junk
   return (void *)r;
+}
+uint64
+getfreebytes(void)
+{
+  struct run *r;
+  uint64 free_bytes = 0;
+
+  acquire(&kmem.lock);
+
+  for (r = kmem.freelist; r != 0; r = r->next) {
+    free_bytes += PGSIZE;
+  }
+
+  release(&kmem.lock);
+
+  return free_bytes;
 }
