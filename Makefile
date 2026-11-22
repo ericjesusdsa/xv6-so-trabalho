@@ -153,6 +153,8 @@ UPROGS=\
 	$U/_free\
 	$U/_memtest\
 	$U/_sync\
+        $U/_nice\
+        $U/_testnice\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

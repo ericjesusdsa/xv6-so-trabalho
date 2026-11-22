@@ -127,3 +127,25 @@ sys_meminfo(void)
 
 	return 0;
 }
+uint64
+sys_setnice(void)
+{
+  int valor;
+  struct proc *p = myproc();
+
+  // Obtém o argumento enviado pelo programa.
+  argint(0, &valor);
+
+  // Verifica se o valor está no intervalo permitido.
+  if (valor < -20 || valor > 19) {
+    return -1;
+  }
+
+  // Protege a alteração do atributo nice.
+  acquire(&p->lock);
+  p->nice = valor;
+  p->credits = 20 - valor;
+  release(&p->lock);
+
+  return 0;
+}
