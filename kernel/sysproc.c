@@ -114,18 +114,19 @@ sys_uptime(void)
 uint64
 sys_meminfo(void)
 {
-	uint64 addr;
-	struct meminfo info;
+  uint64 addr;
+  struct meminfo info;
 
-	argaddr(0, &addr);
+  argaddr(0, &addr);
 
-	info.total_bytes = PHYSTOP - KERNBASE;
-	info.free_bytes = getfreebytes();
+  info.total_bytes = PHYSTOP - KERNBASE;
+  info.free_bytes = getfreebytes();
 
-	if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info, sizeof(info)) < 0)
-		return -1;
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info,
+              sizeof(info)) < 0)
+    return -1;
 
-	return 0;
+  return 0;
 }
 uint64
 sys_setnice(void)

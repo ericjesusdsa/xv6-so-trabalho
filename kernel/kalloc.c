@@ -84,16 +84,16 @@ kalloc(void)
 uint64
 getfreebytes(void)
 {
-	struct run *r;
-	uint64 free_bytes = 0;
+  struct run *r;
+  uint64 free_bytes = 0;
 
-	acquire(&kmem.lock);
+  acquire(&kmem.lock);
 
-	for (r = kmem.freelist; r != 0; r = r -> next){
-		free_bytes +=PGSIZE;
-	}
+  for (r = kmem.freelist; r != 0; r = r->next) {
+    free_bytes += PGSIZE;
+  }
 
-	release(&kmem.lock);
+  release(&kmem.lock);
 
-	return free_bytes;
+  return free_bytes;
 }
