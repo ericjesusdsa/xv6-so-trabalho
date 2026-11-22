@@ -434,12 +434,14 @@ kwait(uint64 addr)
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
+
 void
 scheduler(void)
 {
   struct proc *p;
   struct proc *chosen;
   struct cpu *c = mycpu();
+  int last = 0;
 
   c->proc = 0;
 
@@ -450,11 +452,14 @@ scheduler(void)
     chosen = 0;
     int runnable = 0;
 
-    // Coordena a escolha e a renovacao dos creditos.
     acquire(&scheduler_lock);
 
-    // Procura um processo pronto com creditos.
-    for (p = proc; p < &proc[NPROC]; p++) {
+    // Percorre a tabela a partir da posição seguinte
+    // à última escolhida, evitando favorecer o início.
+    for (int i = 0; i < NPROC; i++) {
+      int index = (last + i) % NPROC;
+      p = &proc[index];
+
       acquire(&p->lock);
 
       if (p->state == RUNNABLE) {
@@ -464,6 +469,7 @@ scheduler(void)
           p->credits--;
           p->state = RUNNING;
           chosen = p;
+          last = (index + 1) % NPROC;
           break;
         }
       }
@@ -471,13 +477,14 @@ scheduler(void)
       release(&p->lock);
     }
 
-    // Se nenhum processo foi escolhido, verifica
-    // se e necessario renovar os creditos.
+    // Renova os créditos quando todos os processos
+    // prontos esgotaram seus créditos.
     if (chosen == 0 && runnable) {
       for (p = proc; p < &proc[NPROC]; p++) {
         acquire(&p->lock);
 
-        if (p->state == RUNNABLE || p->state == SLEEPING) {
+        if (p->state == RUNNABLE || p->state == RUNNING ||
+            p->state == SLEEPING) {
           p->credits = 20 - p->nice;
         }
 
@@ -485,29 +492,25 @@ scheduler(void)
       }
     }
 
-    // Libera o lock global ANTES da troca de contexto.
     release(&scheduler_lock);
 
     if (chosen != 0) {
       c->proc = chosen;
-
-      // O lock de chosen continua adquirido.
       swtch(&c->context, &chosen->context);
-
       mycpu()->intena = 0;
       c->proc = 0;
-
       release(&chosen->lock);
     } else if (!runnable) {
       asm volatile("wfi");
     }
   }
 }
+
 // Switch to scheduler.  Must hold only p->lock
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this
 // kernel thread, not this CPU. It should
-// be proc->intena and proc->noff, but that would
+// be proc->intena and proc->noff, but that woul
 // break in the few places where a lock is held but
 // there's no process.
 void
