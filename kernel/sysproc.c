@@ -1,4 +1,5 @@
 #include "types.h"
+#include "meminfo.h"
 #include "riscv.h"
 #include "defs.h"
 #include "param.h"
@@ -109,4 +110,20 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+uint64
+sys_meminfo(void)
+{
+	uint64 addr;
+	struct meminfo info;
+
+	argaddr(0, &addr);
+
+	info.total_bytes = PHYSTOP - KERNBASE;
+	info.free_bytes = getfreebytes();
+
+	if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info, sizeof(info)) < 0)
+		return -1;
+
+	return 0;
 }
