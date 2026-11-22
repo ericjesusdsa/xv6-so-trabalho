@@ -14,6 +14,7 @@ struct proc *initproc;
 
 int nextpid = 1;
 struct spinlock pid_lock;
+struct spinlock scheduler_lock;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
@@ -51,6 +52,7 @@ procinit(void)
 
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
+  initlock(&scheduler_lock, "scheduler");
   for (p = proc; p < &proc[NPROC]; p++) {
     initlock(&p->lock, "proc");
     p->state = UNUSED;
@@ -124,6 +126,8 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->nice = 0; // prioridade padrao
+  p->credits = 20;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -163,6 +167,8 @@ freeproc(struct proc *p)
   p->pagetable = 0;
   p->sz = 0;
   p->pid = 0;
+  p->nice = 0;
+  p->credits = 0;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -288,6 +294,9 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
+
+  np->nice = p->nice;
+  np->credits = 20 - np->nice;
 
   pid = np->pid;
 
@@ -425,45 +434,73 @@ kwait(uint64 addr)
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
+
 void
 scheduler(void)
 {
   struct proc *p;
+  struct proc *chosen;
   struct cpu *c = mycpu();
+  int last = 0;
 
   c->proc = 0;
+
   for (;;) {
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
     intr_on();
     intr_off();
 
-    int found = 0;
-    for (p = proc; p < &proc[NPROC]; p++) {
+    chosen = 0;
+    int runnable = 0;
+
+    acquire(&scheduler_lock);
+
+    // Percorre a tabela a partir da posição seguinte
+    // à última escolhida, evitando favorecer o início.
+    for (int i = 0; i < NPROC; i++) {
+      int index = (last + i) % NPROC;
+      p = &proc[index];
+
       acquire(&p->lock);
+
       if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
+        runnable = 1;
 
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
+        if (p->credits > 0) {
+          p->credits--;
+          p->state = RUNNING;
+          chosen = p;
+          last = (index + 1) % NPROC;
+          break;
+        }
       }
+
       release(&p->lock);
     }
-    if (found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
+
+    // Renova os créditos quando todos os processos
+    // prontos esgotaram seus créditos.
+    if (chosen == 0 && runnable) {
+      for (p = proc; p < &proc[NPROC]; p++) {
+        acquire(&p->lock);
+
+        if (p->state == RUNNABLE || p->state == RUNNING ||
+            p->state == SLEEPING) {
+          p->credits = 20 - p->nice;
+        }
+
+        release(&p->lock);
+      }
+    }
+
+    release(&scheduler_lock);
+
+    if (chosen != 0) {
+      c->proc = chosen;
+      swtch(&c->context, &chosen->context);
+      mycpu()->intena = 0;
+      c->proc = 0;
+      release(&chosen->lock);
+    } else if (!runnable) {
       asm volatile("wfi");
     }
   }
@@ -473,7 +510,7 @@ scheduler(void)
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this
 // kernel thread, not this CPU. It should
-// be proc->intena and proc->noff, but that would
+// be proc->intena and proc->noff, but that woul
 // break in the few places where a lock is held but
 // there's no process.
 void
