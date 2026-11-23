@@ -52,3 +52,5 @@ void free(void *);
 
 struct meminfo;
 int meminfo(struct meminfo *);
+struct uptimeinfo;
+int uptimeinfo(struct uptimeinfo *);

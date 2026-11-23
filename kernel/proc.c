@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "uptimeinfo.h"
 
 struct cpu cpus[NCPU];
 
@@ -736,5 +737,43 @@ procdump(void)
       state = "???";
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
+  }
+}
+
+void
+getprocstats(struct uptimeinfo *info)
+{
+  struct proc *p;
+
+  info->used = 0;
+  info->sleeping = 0;
+  info->runnable = 0;
+  info->running = 0;
+  info->zombie = 0;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+
+    switch (p->state) {
+    case USED:
+      info->used++;
+      break;
+    case SLEEPING:
+      info->sleeping++;
+      break;
+    case RUNNABLE:
+      info->runnable++;
+      break;
+    case RUNNING:
+      info->running++;
+      break;
+    case ZOMBIE:
+      info->zombie++;
+      break;
+    default:
+      break;
+    }
+
+    release(&p->lock);
   }
 }

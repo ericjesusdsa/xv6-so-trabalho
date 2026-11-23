@@ -152,6 +152,8 @@ UPROGS=\
 	$U/_dorphan\
 	$U/_free\
 	$U/_memtest\
+        $U/_uptime\
+	$U/_uptimetest\
 	$U/_sync\
         $U/_nice\
         $U/_testnice\
