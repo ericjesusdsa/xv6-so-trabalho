@@ -26,6 +26,8 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int setnice(int valor);
+struct utsname;
+int uname(struct utsname *);
 
 // ulib.c
 int stat(const char *, struct stat *);

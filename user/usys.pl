@@ -46,3 +46,4 @@ entry("sync");
 entry("meminfo");
 entry("setnice");
 entry("uptimeinfo");
+entry("uname");
