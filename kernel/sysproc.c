@@ -114,7 +114,6 @@ sys_uptime(void)
   return xticks;
 }
 
-
 uint64
 sys_meminfo(void)
 {
@@ -126,8 +125,8 @@ sys_meminfo(void)
   info.total_bytes = PHYSTOP - KERNBASE;
   info.free_bytes = getfreebytes();
 
-  if (copyout(myproc()->pagetable, myproc()->sz, addr,
-              (char *)&info, sizeof(info)) < 0)
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info,
+              sizeof(info)) < 0)
     return -1;
 
   return 0;
@@ -147,8 +146,8 @@ sys_uptimeinfo(void)
 
   getprocstats(&info);
 
-  if (copyout(myproc()->pagetable, myproc()->sz, addr,
-              (char *)&info, sizeof(info)) < 0)
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info,
+              sizeof(info)) < 0)
     return -1;
 
   return 0;
@@ -191,8 +190,7 @@ sys_uname(void)
 
   struct proc *p = myproc();
 
-  if (copyout(p->pagetable, p->sz, addr,
-              (char *)&info, sizeof(info)) < 0)
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
     return -1;
 
   return 0;

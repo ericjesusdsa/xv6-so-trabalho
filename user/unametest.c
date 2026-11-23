@@ -3,7 +3,7 @@
 #include "kernel/utsname.h"
 #include "user/user.h"
 
-#define PAGINA 4096
+#define PAGINA        4096
 #define NUM_PROCESSOS 4
 #define NUM_CONSULTAS 200
 
@@ -85,16 +85,13 @@ main(void)
   int ret_nulo = uname((struct utsname *)0);
   resultado("ponteiro nulo rejeitado", ret_nulo == -1);
 
-  int ret_invalido =
-    uname((struct utsname *)0xFFFFFFFFFFFFFFFFULL);
+  int ret_invalido = uname((struct utsname *)0xFFFFFFFFFFFFFFFFULL);
 
-  resultado("endereco invalido rejeitado",
-            ret_invalido == -1);
+  resultado("endereco invalido rejeitado", ret_invalido == -1);
 
   // Buffer que ultrapassa o limite do processo.
   uint64 limite = (uint64)sbrk(0);
-  uint64 pagina = (limite + PAGINA - 1) &
-                  ~((uint64)PAGINA - 1);
+  uint64 pagina = (limite + PAGINA - 1) & ~((uint64)PAGINA - 1);
 
   int preparado = 1;
   int ret_limite = 0;
@@ -115,12 +112,9 @@ main(void)
             ret_valido == 0 && dados_corretos(&info));
 
   // TESTE 2: Codigos de retorno.
-  resultado("codigos de retorno corretos",
-            ret_valido == 0 &&
-            ret_nulo == -1 &&
-            ret_invalido == -1 &&
-            preparado &&
-            ret_limite == -1);
+  resultado("codigos de retorno corretos", ret_valido == 0 && ret_nulo == -1 &&
+                                             ret_invalido == -1 && preparado &&
+                                             ret_limite == -1);
 
   // TESTE 3: Integridade da memoria.
   struct {
@@ -134,8 +128,7 @@ main(void)
   int memoria_ok = uname(&protegido.dados) == 0;
 
   for (int i = 0; i < 16; i++) {
-    if (protegido.antes[i] != 0x5A ||
-        protegido.depois[i] != 0x5A)
+    if (protegido.antes[i] != 0x5A || protegido.depois[i] != 0x5A)
       memoria_ok = 0;
   }
 
@@ -148,8 +141,7 @@ main(void)
   int cruzamento_ok = 0;
 
   if (area != (char *)-1) {
-    uint64 inicio = ((uint64)area + PAGINA - 1) &
-                    ~((uint64)PAGINA - 1);
+    uint64 inicio = ((uint64)area + PAGINA - 1) & ~((uint64)PAGINA - 1);
 
     // Garante acesso as duas paginas, inclusive
     // em implementacoes com alocacao sob demanda.
@@ -158,23 +150,18 @@ main(void)
     p[PAGINA] = 0;
 
     struct utsname *no_fim =
-      (struct utsname *)(inicio + PAGINA -
-                         sizeof(struct utsname));
+      (struct utsname *)(inicio + PAGINA - sizeof(struct utsname));
 
-    fim_ok = uname(no_fim) == 0 &&
-             dados_corretos(no_fim);
+    fim_ok = uname(no_fim) == 0 && dados_corretos(no_fim);
 
     struct utsname *cruzando =
-      (struct utsname *)(inicio + PAGINA -
-                         sizeof(struct utsname) / 2);
+      (struct utsname *)(inicio + PAGINA - sizeof(struct utsname) / 2);
 
-    cruzamento_ok = uname(cruzando) == 0 &&
-                    dados_corretos(cruzando);
+    cruzamento_ok = uname(cruzando) == 0 && dados_corretos(cruzando);
   }
 
   resultado("estrutura no fim de pagina valida", fim_ok);
-  resultado("estrutura cruzando paginas validas",
-            cruzamento_ok);
+  resultado("estrutura cruzando paginas validas", cruzamento_ok);
 
   // TESTE 5: Chamadas consecutivas.
   int repeticoes_ok = 1;
@@ -191,8 +178,7 @@ main(void)
   resultado("100 chamadas consecutivas", repeticoes_ok);
 
   // TESTE 6: Concorrencia.
-  resultado("4 processos com 800 consultas",
-            teste_concorrencia());
+  resultado("4 processos com 800 consultas", teste_concorrencia());
 
   // Resultado final.
   printf("\n=== RESULTADO FINAL ===\n");
