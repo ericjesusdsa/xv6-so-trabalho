@@ -1,3 +1,4 @@
+#include "utsname.h"
 #include "types.h"
 #include "meminfo.h"
 #include "riscv.h"
@@ -112,6 +113,7 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
 uint64
 sys_meminfo(void)
 {
@@ -170,6 +172,26 @@ sys_setnice(void)
   p->nice = valor;
   p->credits = 20 - valor;
   release(&p->lock);
+
+  return 0;
+}
+
+uint64
+sys_uname(void)
+{
+  uint64 addr;
+  struct utsname info = {
+    .sysname = "xv6",
+    .release = "xv6-riscv",
+    .machine = "riscv64",
+  };
+
+  argaddr(0, &addr);
+
+  struct proc *p = myproc();
+
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
 
   return 0;
 }

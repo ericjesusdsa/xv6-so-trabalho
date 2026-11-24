@@ -23,4 +23,5 @@
 #define SYS_sync       22
 #define SYS_setnice    23
 #define SYS_meminfo    24
+#define SYS_uname      25
 #define SYS_uptimeinfo 26

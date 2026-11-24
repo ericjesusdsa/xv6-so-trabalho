@@ -2,7 +2,7 @@
 #include "kernel/types.h"
 #include "user/user.h"
 
-#define N 6
+#define N       6
 #define DURACAO 200
 
 int
@@ -36,8 +36,7 @@ main(void)
         contador++;
       }
 
-      printf("Filho %d (nice %d): %lu operacoes\n",
-             i, valor, contador);
+      printf("Filho %d (nice %d): %lu operacoes\n", i, valor, contador);
 
       exit(0);
     }

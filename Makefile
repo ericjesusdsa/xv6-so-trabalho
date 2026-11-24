@@ -157,6 +157,8 @@ UPROGS=\
 	$U/_sync\
         $U/_nice\
         $U/_testnice\
+        $U/_uname\
+        $U/_unametest\
         $U/_testniceigual\
         $U/_testheranca\
         $U/_testconc\
