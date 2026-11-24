@@ -150,7 +150,18 @@ UPROGS=\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\
+	$U/_free\
+	$U/_memtest\
+        $U/_uptime\
+	$U/_uptimetest\
 	$U/_sync\
+        $U/_nice\
+        $U/_testnice\
+        $U/_uname\
+        $U/_unametest\
+        $U/_testniceigual\
+        $U/_testheranca\
+        $U/_testconc\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

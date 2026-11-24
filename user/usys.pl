@@ -43,3 +43,7 @@ entry("sbrk");
 entry("pause");
 entry("uptime");
 entry("sync");
+entry("meminfo");
+entry("setnice");
+entry("uptimeinfo");
+entry("uname");

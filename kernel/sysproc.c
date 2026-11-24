@@ -1,4 +1,6 @@
+#include "utsname.h"
 #include "types.h"
+#include "meminfo.h"
 #include "riscv.h"
 #include "defs.h"
 #include "param.h"
@@ -6,6 +8,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "uptimeinfo.h"
 
 uint64
 sys_exit(void)
@@ -109,4 +112,86 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_meminfo(void)
+{
+  uint64 addr;
+  struct meminfo info;
+
+  argaddr(0, &addr);
+
+  info.total_bytes = PHYSTOP - KERNBASE;
+  info.free_bytes = getfreebytes();
+
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info,
+              sizeof(info)) < 0)
+    return -1;
+
+  return 0;
+}
+
+uint64
+sys_uptimeinfo(void)
+{
+  uint64 addr;
+  struct uptimeinfo info;
+
+  argaddr(0, &addr);
+
+  acquire(&tickslock);
+  info.ticks = ticks;
+  release(&tickslock);
+
+  getprocstats(&info);
+
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&info,
+              sizeof(info)) < 0)
+    return -1;
+
+  return 0;
+}
+
+uint64
+sys_setnice(void)
+{
+  int valor;
+  struct proc *p = myproc();
+
+  // Obtém o argumento enviado pelo programa.
+  argint(0, &valor);
+
+  // Verifica se o valor está no intervalo permitido.
+  if (valor < -20 || valor > 19) {
+    return -1;
+  }
+
+  // Protege a alteração do atributo nice.
+  acquire(&p->lock);
+  p->nice = valor;
+  p->credits = 20 - valor;
+  release(&p->lock);
+
+  return 0;
+}
+
+uint64
+sys_uname(void)
+{
+  uint64 addr;
+  struct utsname info = {
+    .sysname = "xv6",
+    .release = "xv6-riscv",
+    .machine = "riscv64",
+  };
+
+  argaddr(0, &addr);
+
+  struct proc *p = myproc();
+
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
+
+  return 0;
 }

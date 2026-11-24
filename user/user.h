@@ -25,6 +25,9 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+int setnice(int valor);
+struct utsname;
+int uname(struct utsname *);
 
 // ulib.c
 int stat(const char *, struct stat *);
@@ -48,3 +51,8 @@ void printf(const char *, ...) __attribute__((format(printf, 1, 2)));
 // umalloc.c
 void *malloc(uint);
 void free(void *);
+
+struct meminfo;
+int meminfo(struct meminfo *);
+struct uptimeinfo;
+int uptimeinfo(struct uptimeinfo *);

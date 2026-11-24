@@ -9,6 +9,7 @@ struct spinlock;
 struct sleeplock;
 struct stat;
 struct superblock;
+struct uptimeinfo;
 
 // bio.c
 void            binit(void);
@@ -60,6 +61,7 @@ void            ireclaim(int);
 void*           kalloc(void);
 void            kfree(void *);
 void            kinit(void);
+uint64	getfreebytes(void);
 
 // log.c
 void            initlog(int, struct superblock*);
@@ -82,6 +84,7 @@ void            printkinit(void);
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);
+void            getprocstats(struct uptimeinfo *);
 int             growproc(int);
 void            proc_mapstacks(pagetable_t);
 pagetable_t     proc_pagetable(struct proc *);
