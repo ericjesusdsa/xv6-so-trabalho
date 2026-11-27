@@ -14,11 +14,10 @@ main(void)
     int retorno = setnice(valores[i]);
 
     if (retorno == esperados[i]) {
-      printf("PASSOU: setnice(%d) retornou %d\n",
-             valores[i], retorno);
+      printf("PASSOU: setnice(%d) retornou %d\n", valores[i], retorno);
     } else {
-      printf("FALHOU: setnice(%d) retornou %d, esperado %d\n",
-             valores[i], retorno, esperados[i]);
+      printf("FALHOU: setnice(%d) retornou %d, esperado %d\n", valores[i],
+             retorno, esperados[i]);
       falhas++;
     }
   }
