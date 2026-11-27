@@ -162,6 +162,7 @@ UPROGS=\
         $U/_testniceigual\
         $U/_testheranca\
         $U/_testconc\
+        $U/_testniceapi\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
